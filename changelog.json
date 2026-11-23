@@ -8,6 +8,176 @@
   ],
   "releases": [
     {
+      "id": "engine@0.113.0",
+      "component": "Engine",
+      "version": "0.113.0",
+      "date": "2026-11-23",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.112.0...v0.113.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "`Subflow Node Group` has an `On Start` port on its left side and a `Group Complete` port on its right,\nlike `On Each` and `Loop Complete` on a `ForEach Group`. Wire `On Start` to the first node inside the\ngroup and the last node inside to `Group Complete`. Grouping a node that is already in a control chain\nwires them for you.\n[#6210](https://github.com/griptape-ai/griptape-nodes-engine/issues/6210)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Removed",
+          "entries": [
+            {
+              "text": "**Breaking:** `WorkflowNotNamedError` is removed from `griptape_nodes.retained_mode.runtime.binding`.\nThe engine stopped raising it, so a node library that imports it fails to load. Remove the import\nand any `except` that names it.",
+              "breaking": true
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "**Breaking:** Switching projects (`SetCurrentProjectRequest`) now closes every open workflow, so a\nworkflow left open, such as in another tab, no longer saves its outputs into the new project's\nfolders. Reopen the workflows you need after switching. Switching now fails while a workflow is\nrunning, so wait for the run to finish or cancel it first.",
+              "breaking": true
+            },
+            {
+              "text": "The chat agent now asks before it closes a workflow or clears everything. It could do either\nwithout asking, and clearing everything closes every open workflow, including other tabs with\nunsaved changes.",
+              "breaking": false
+            },
+            {
+              "text": "Reopening a workflow no longer restores models a node has retired; the model dropdown is rebuilt\nfrom current models and the selected model moves to its replacement.\n[#6052](https://github.com/griptape-ai/griptape-nodes-engine/issues/6052)",
+              "breaking": false
+            },
+            {
+              "text": "Nodes wired after a `Subflow Node Group` run. Grouping a node in the middle of a control chain keeps\nits control wires on the group's own ports instead of adding extra ports: outside the group they meet\n`Flow In` / `Flow Out`, inside they run from `On Start` and into `Group Complete`, or `On Each` and\n`Loop Complete` on a `ForEach Group` or `For Loop Group`. The run continues past the group instead of\nending there and still reporting success. Ungrouping the node puts the chain back when only one wire\ncould have been its own. Grouping a node in the editor no longer deletes its data wires.\nGroups saved before this still stop at the group. Ungroup and regroup the node, or wire the group's\n`Flow Out` (`On Complete` on a loop) to the next node by hand; the old extra ports stay on the group.\nGrouping or ungrouping a node, or wiring a control connection across a group boundary by hand, now\nshows the resulting connection immediately instead of only after reopening the workflow.\n[#6210](https://github.com/griptape-ai/griptape-nodes-engine/issues/6210)\n[#5487](https://github.com/griptape-ai/griptape-nodes-engine/issues/5487)",
+              "breaking": false
+            },
+            {
+              "text": "Wiring a `Subflow Node Group`'s `On Start` to a node other than the one it would pick on its own\nnow actually sets where the group enters, both for its own run and for its packaged run under\nIsolated or library execution. Previously the wiring had no effect either way.\n[#6210](https://github.com/griptape-ai/griptape-nodes-engine/issues/6210)",
+              "breaking": false
+            },
+            {
+              "text": "Opening a workflow and closing it without changes no longer asks \"Save Workflow?\". Workflows\nbuilt by an agent or a script, and some built in the editor, used to open already marked as having\nunsaved changes.",
+              "breaking": false
+            },
+            {
+              "text": "When YAML Input rejects text, the error names and quotes the line and, for a value that contains a\ncolon followed by a space, says to wrap the value in quotes or use `|` to put the text on its own\nline. It reads \"Couldn't set 'Node.param'.\" and the reason, without the \"Failed because\nException\" wrapper.\n[#6397](https://github.com/griptape-ai/griptape-nodes-engine/issues/6397)",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "app@0.106.0",
+      "component": "App",
+      "version": "0.106.0",
+      "date": "2026-11-23",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.113.0. See its\n[release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.113.0).",
+              "breaking": false
+            },
+            {
+              "text": "The editor installed with the `editor` extra is pinned to 0.132.0.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Deprecated",
+          "entries": [
+            {
+              "text": "`gtn init` still accepts `--register-griptape-cloud-library` and\n`--no-register-griptape-cloud-library` so existing scripts keep working, but they do nothing,\nno longer appear in `gtn init --help`, and will be removed in a later release.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Removed",
+          "entries": [
+            {
+              "text": "`gtn init` no longer offers to install the Griptape Cloud Library, which is deprecated. An install\nthat already has it keeps it. To remove it, click the trash icon on its entry under **Libraries To\nDownload** in the editor's **Configuration Editor → Libraries**, or delete the\n`griptape-nodes-library-griptape-cloud` entry from `libraries_to_download` in\n`griptape_nodes_config.json`.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editor@132",
+      "component": "Editor",
+      "version": "132",
+      "date": "2026-11-23",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "Holding `Y` and dragging across connections on the canvas cuts them, like in Houdini and Mari.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The plan cards in Billing → \"Subscribe\" now list the current plans: Professional covers up to\n5 concurrent users with at-cost credits and credit usage auditing, and Enterprise adds\nmodel-credit budgeting controls. A link under the cards opens local pricing and the full feature\nlist.",
+              "breaking": false
+            },
+            {
+              "text": "Hover text throughout the editor and the admin dashboard now uses the app's own tooltip rather\nthan the browser's, so it looks the same everywhere and appears after the same short delay. Text\ncut off with an ellipsis shows its full value on hover only when it is actually cut off.",
+              "breaking": false
+            },
+            {
+              "text": "The \"More Publishing Options\" popover now names the Foundry Nuke Library as an example of a\nlibrary that adds publish targets, in place of the deprecated Griptape Cloud library.",
+              "breaking": false
+            },
+            {
+              "text": "The \"Switch Project\" and \"New Project Template\" dialogs disable switching while a workflow is\nrunning. They also warn that switching closes your other open workflows, and name the ones whose\nunsaved changes will be lost.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "The Add Node menu no longer leaves stale or repeated results on screen after you change the search\ntext. Two libraries that define a node with the same class name now both appear.",
+              "breaking": false
+            },
+            {
+              "text": "The Create Budget and Edit Budget dialogs in the Admin Dashboard now scroll when the window is\ntoo short, so the \"Create Budget\" button stays reachable. The header and footer stay in view.",
+              "breaking": false
+            },
+            {
+              "text": "Expanding a collapsed node now restores its full size. In a workflow whose nodes had no saved\nsize, such as one built by a script or an agent, every node but one used to expand only a few\nrows tall.",
+              "breaking": false
+            },
+            {
+              "text": "When a project switch fails, the editor keeps showing the workflow you were on instead of leaving\nyou with no workflow open.",
+              "breaking": false
+            },
+            {
+              "text": "Opening a workflow and closing it without changes no longer asks \"Save Workflow?\". Workflows\nbuilt by an agent or a script, and some built in the editor, used to open already marked as having\nunsaved changes.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.112.0",
       "component": "Engine",
       "version": "0.112.0",

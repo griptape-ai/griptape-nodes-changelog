@@ -178,6 +178,43 @@
       ]
     },
     {
+      "id": "desktop@0.31.0",
+      "component": "Desktop",
+      "version": "0.31.0",
+      "date": "2026-11-23",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.106.0`, with engine `0.113.0` and editor `0.132.0`.",
+              "breaking": false
+            },
+            {
+              "text": "The \"Griptape Cloud Library\" option is gone from onboarding and from Settings, because the library\nis deprecated. If you already installed it, it stays installed. To remove it, click the trash icon\non its entry under **Libraries To Download** in the editor's **Configuration Editor → Libraries**.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Fixed unhandled process errors when stopping or restarting the engine.",
+              "breaking": false
+            },
+            {
+              "text": "When the organization selected in Griptape Nodes Desktop isn't the one your engine is registered\nunder, the editor no longer treats the engine as an old one. Creating a workflow no longer fails\nwith \"SetWorkflowContext Failed\", and Manage Projects and Save As New Version no longer go missing.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.112.0",
       "component": "Engine",
       "version": "0.112.0",
@@ -813,6 +850,26 @@
           "entries": [
             {
               "text": "The Admin Dashboard's engine, project, library and model pickers now read what each engine\npublished to Griptape Cloud, so they work for offline engines and engines this browser cannot\nreach. Engines that have not published fall back to asking the engine directly.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop@0.30.4",
+      "component": "Desktop",
+      "version": "0.30.4",
+      "date": "2026-11-18",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.104.3`, with engine `0.108.1` and editor `0.130.3`.",
               "breaking": false
             }
           ]

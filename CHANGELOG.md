@@ -115,6 +115,22 @@
   built by an agent or a script, and some built in the editor, used to open already marked as having
   unsaved changes.
 
+### Desktop 0.31.0
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.106.0`, with engine `0.113.0` and editor `0.132.0`.
+- The "Griptape Cloud Library" option is gone from onboarding and from Settings, because the library
+  is deprecated. If you already installed it, it stays installed. To remove it, click the trash icon
+  on its entry under **Libraries To Download** in the editor's **Configuration Editor → Libraries**.
+
+#### Fixed
+
+- Fixed unhandled process errors when stopping or restarting the engine.
+- When the organization selected in Griptape Nodes Desktop isn't the one your engine is registered
+  under, the editor no longer treats the engine as an old one. Creating a workflow no longer fails
+  with "SetWorkflowContext Failed", and Manage Projects and Save As New Version no longer go missing.
+
 ## 2026-11-19
 
 ### [Engine 0.112.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.111.1...v0.112.0)
@@ -510,6 +526,12 @@
 - The Admin Dashboard's engine, project, library and model pickers now read what each engine
   published to Griptape Cloud, so they work for offline engines and engines this browser cannot
   reach. Engines that have not published fall back to asking the engine directly.
+
+### Desktop 0.30.4
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.104.3`, with engine `0.108.1` and editor `0.130.3`.
 
 ### Desktop 0.30.3
 

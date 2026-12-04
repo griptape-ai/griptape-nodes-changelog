@@ -2,6 +2,152 @@
 
 # Griptape Nodes Changelog
 
+## 2026-12-04
+
+### [Engine 0.115.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.114.1...v0.115.0)
+
+#### Added
+
+- `MoveElementToPositionRequest` moves a parameter or group to a new place on a node, such as
+  reordering the parameters added to Start Flow. Say where with `position`, or with
+  `before_element_name` or `after_element_name`, which stay correct when the editor hides some of a
+  node's parameters. With none of them the element goes last. It can also move the element into
+  another group (`destination_group_name`) or to the top level (`to_top_level`). The parameter
+  keeps its connections and value. Only parameters and groups added to the node can move, and not
+  ahead of the node's own. Saved workflows, copies, and undo rebuild the added parameters in the
+  new order and groups. Parameter groups now report `is_user_defined` in a node's details, as
+  parameters do, so the editor can tell which ones can move.
+  [#6509](https://github.com/griptape-ai/griptape-nodes-engine/issues/6509)
+- `GeneratePreviewRequest` and `GeneratePreviewFromDefaultsRequest` can generate standard
+  thumbnails from formats such as EXR, HDR and DPX when the corresponding OpenImageIO readers
+  are installed. Automatic previews keep using a registered specialised provider for formats
+  such as EXR. See [standard thumbnail source formats](https://github.com/griptape-ai/griptape-nodes-engine/blob/HEAD/docs/guides/assets.md#standard-thumbnail-source-formats).
+  [#6180](https://github.com/griptape-ai/griptape-nodes-engine/issues/6180)
+- `ReadFileRequest` accepts `return_raw_bytes=True` to return the original bytes without text
+  decoding or thumbnail conversion. Standard thumbnails can read formats such as PFM even when the
+  system has no MIME type for them.
+- `RenameParameterGroupRequest` renames a group that a user added to a node, such as a group on
+  Start Flow. The group's parameters stay in it. Groups a node builds itself cannot be renamed.
+
+#### Changed
+
+- With OpenImageIO installed, image preview metadata reports the reader's colour-space tag and
+  uses the display window for cropped EXR images. Save-path macros use the same metadata for
+  image formats the engine recognises during writes. Cached image previews refresh when a request
+  allows regeneration and the metadata backend has changed.
+- Loop groups set to "Run Group Items All at Once" now show **Skip to Next Iteration**, so an
+  iteration can leave its item out of **results** without running the group in order. A group
+  saved in that mode on an earlier version shows it after switching **Execution Mode** once.
+  [#6335](https://github.com/griptape-ai/griptape-nodes-engine/issues/6335)
+
+#### Fixed
+
+- Library workers no longer fail to start when the active project declares its own `id` and was
+  picked through the `project_file` setting or the workspace's `griptape-nodes-project.yml` rather
+  than added to `projects_to_register`. A worker now finds a project by id among every project its
+  machine has registered, the same ones the engine loads at startup.
+  [#6533](https://github.com/griptape-ai/griptape-nodes-engine/issues/6533)
+- When a library's worker fails to start, the node error now says why, such as the worker being
+  unable to take on the engine's project, instead of only that the worker stopped while starting
+  up. Failures before the worker reaches its engine, and crashes, still point to the engine log.
+  [#6534](https://github.com/griptape-ai/griptape-nodes-engine/issues/6534)
+- A `SuccessFailureNode` that runs in a worker (a library declaring `pip_dependencies_exec`) now
+  follows its Succeeded output after a successful run, instead of following Failed and silently
+  dead-ending the workflow.
+  [#6505](https://github.com/griptape-ai/griptape-nodes-engine/issues/6505)
+
+### Editor 133
+
+#### Added
+
+- Pressing Cmd+F (Ctrl+F on Windows and Linux), or "Find Node" in the toolbar under the minimap,
+  opens a search over every node on the canvas by name, type, or group. Picking one selects it,
+  flies the camera to it, and flashes it; with the New Hotkeys beta on, press ` to go back to where you were.
+- The "Controls under minimap" beta bar has a new "Connection settings" button next to the grid
+  settings. It changes the connection style, routing around nodes, spacing of overlapping
+  connections, and where they cross, without opening Settings. A "?" beside each option explains
+  what it does.
+- Lists whose rows follow another list on the node, such as the Switch node's "Optional inputs",
+  no longer show add, remove or drag-to-reorder controls, and their header takes no drops. Their rows
+  come and go with the list they follow. Collapsed, such a list shows a dashed dot where its rows'
+  connections end.
+- Connections can now route around nodes instead of passing behind them. Turn on "Route
+  Connections Around Nodes" in Settings → "Connection Settings".
+- A node that shows its own lifecycle badge, such as Labs, inside a Deprecated library now says
+  "Library deprecated" in the badge's tooltip, on the canvas, in the node search, and in the sidebar.
+- A list with an item limit, such as the image inputs of `Nano Banana`, now shows a "Too many items"
+  message under it, on the node and in the Properties panel, while what is connected to it adds up to
+  more items than it holds. The message goes away once they fit again.
+- The "Scroll node contents" beta feature (Settings → "Beta Features") makes a node or note that is
+  too short for its parameters scroll its body instead of shrinking rows or moving them into the
+  hidden parameters footer. The hidden parameters footer stays visible while the body overflows,
+  counts the parameters scrolled out of view, and takes the connections to them.
+- With engine v0.114.0 or later, `Cmd/Ctrl+Z` undoes your last change to the workflow and
+  `Shift+Cmd/Ctrl+Z` redoes it. The "Undo" and "Redo" buttons at the left of the canvas toolbar do
+  the same and name what they will undo. Each action is one step, such as dragging several nodes,
+  and each workflow tab keeps its own history. In a text field the keys still undo your typing.
+- With engine v0.114.0 or later, hovering a workflow tab shows its thumbnail, description, and an
+  "Edit details" button, and a personal template's tab shows a purple bookmark. Tabs follow renames
+  and edits made in another editor window.
+
+#### Changed
+
+- "Connection Style" and "Show Connection Buttons on Hover" moved from Settings → "Node Settings"
+  to a new "Connection Settings" section.
+- Deprecated libraries and nodes now show an amber warning triangle instead of a red flask. Nodes
+  that a library deprecates in its manifest get the badge too, with the library's deprecation
+  message. The badge's tooltip has an "Open docs" link to the node or library page, which says what
+  to use instead.
+- A library whose manifest declares the `DEPRECATED` lifecycle stage shows an amber Deprecated notice saying it
+  can be removed, in place of the red Problems pill for its deprecated nodes.
+- A node blocked by your license now shows the same details on the canvas as in Properties: every
+  rule that blocks it with its policy, and "Copy details for admin". When the node is too short to
+  fit them, the details scroll inside the node.
+- Moving a node on a large workflow no longer stalls the canvas for a moment on each change.
+- When the canvas reloads the workflow, such as after an undo or on coming back to a workflow tab,
+  only the nodes that changed are redrawn, so the rest of the canvas holds still.
+- Workflow tabs are always on, and the "Workflow tabs" beta feature is gone. Opening or creating a
+  workflow adds a tab in the header instead of replacing the shown workflow, so "New" and "Open" no
+  longer ask to save first. The tabs replace the workflow's name and thumbnail in the header, and
+  workflow details open from File → "Workflow Details…".
+
+#### Removed
+
+- The "Revert layout" button that followed arranging the graph with the "New Hotkeys" beta is gone.
+  Use "Undo" instead.
+
+#### Fixed
+
+- The Admin Dashboard's **Documentation** link opens the Griptape Nodes Admin Dashboard docs instead of the Griptape framework docs.
+- "Arrange Graph" no longer cuts down the library details saved with each node it moves to just
+  its category and description.
+- In the chat sidebar, the "Copy" button under an earlier reply now sits inside that reply, so it
+  appears when the cursor reaches it from any direction, including from the message below.
+- Docs pages show GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) as
+  callouts instead of a quote starting with the literal marker.
+- Holding Y to cut connections shows the knife right away, instead of a crosshair until the mouse
+  moves.
+- A list entry fed by a list output now shows that list's item count as soon as you connect it, and
+  keeps it up to date as the list changes, instead of only a list icon until the flow runs. An entry
+  fed by a single value, such as one image, no longer shows "List of 0 items".
+- Hovering a list parameter's handle on a node now shows the list's tooltip, as it does for other
+  parameters. Before, list tooltips (such as the `@video_N` help on Kling Omni Video Generation) never
+  appeared.
+- The badge counting the models a node uses now shows on nodes when a workflow opens, not only on
+  nodes added afterwards.
+- Leaving a number, dictionary, code, or number-list field without changing it no longer sends its
+  value to the engine, which marked the workflow as changed and added a step to the undo history
+  that did nothing.
+- Adding or removing an item in the Properties panel, or in a list inside a group on the node, now
+  follows the engine's answer: a refused add no longer leaves a placeholder behind, a removed item no
+  longer stays faded, and a refused removal brings the item back.
+- List rows in the right sidebar now show the same label as on the node, such as a name the node
+  gives a row, instead of always being numbered.
+- The video player counts frames at the video's own frame rate, so frame numbers, totals, stepping,
+  and markers are right for 30 fps and other non-24 fps footage. The rate comes from the engine's
+  analysis of the file and needs engine 0.99.0 or later; videos it cannot analyze still count at
+  24 fps.
+
 ## 2026-12-03
 
 ### [Engine 0.114.1](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.114.0...v0.114.1)

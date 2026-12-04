@@ -8,6 +8,35 @@
   ],
   "releases": [
     {
+      "id": "engine@0.114.1",
+      "component": "Engine",
+      "version": "0.114.1",
+      "date": "2026-12-03",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.114.0...v0.114.1",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Removed",
+          "entries": [
+            {
+              "text": "The chat sidebar and the Griptape Cloud model dropdowns no longer offer `o1` or `o3-mini`, which\nGriptape Cloud no longer serves. Saved selections of `o1` load as `gpt-5`, and `o3-mini` and\n`o1-mini` load as `gpt-5-mini`.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Loading a workflow no longer reports a `graph-access-while-loading` strict-mode warning for nodes with a\nlist parameter that has `max_items`, such as `Nano Banana`'s image inputs. The engine's own item-limit\ncheck asked whether the list was connected before the load had made its connections.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.114.0",
       "component": "Engine",
       "version": "0.114.0",

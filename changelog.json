@@ -70,6 +70,60 @@
       ]
     },
     {
+      "id": "app@0.107.0",
+      "component": "App",
+      "version": "0.107.0",
+      "date": "2026-12-04",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "`gtn workflows run <file>` runs a saved workflow with license policy enforced and prints its output\nas JSON; scripts get the same by passing `LicensedWorkflowExecutor` to its `aexecute_workflow`.\nBoth need a headless license in `GRIPTAPE_NODES_LICENSE`, checked offline without taking a seat,\nand the command refuses workflows last saved before Griptape Nodes 0.83.0 until they are re-saved.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** An engine on a Griptape license or an API key now refuses a `websocket_direct`\nconnection from another computer unless it presents a short-lived connect grant from the engine\nregistry, so an organization's `engine:connect` policy decides which engines may connect to which,\nand a refused connection names the reason. Editors and tools on the same computer are unchanged,\nbut one that reaches the engine through port forwarding (Docker, WSL2, or a proxy) comes from\nanother address and is refused: run it on the engine's computer instead.",
+              "breaking": true
+            },
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.115.0. See its\n[release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.115.0).",
+              "breaking": false
+            },
+            {
+              "text": "The editor installed with the `editor` extra is pinned to 0.133.0.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Connecting to another engine that runs a different Griptape Nodes release now fails at once, naming\nboth engine versions, instead of failing later without saying why.",
+              "breaking": false
+            },
+            {
+              "text": "The `Address In Use` startup error now links to the docs on running more than one engine on a\nmachine, which cover giving an engine its own ports and `GTN_ENGINE_ID`.",
+              "breaking": false
+            },
+            {
+              "text": "Two engines started under the same engine ID (for example, a copied data directory) no longer\ntake over each other's engine registry record or engine connections. The second logs an error and\nisn't discoverable until the first stops.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "editor@133",
       "component": "Editor",
       "version": "133",
@@ -210,6 +264,64 @@
             },
             {
               "text": "The video player counts frames at the video's own frame rate, so frame numbers, totals, stepping,\nand markers are right for 30 fps and other non-24 fps footage. The rate comes from the engine's\nanalysis of the file and needs engine 0.99.0 or later; videos it cannot analyze still count at\n24 fps.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop@0.32.0",
+      "component": "Desktop",
+      "version": "0.32.0",
+      "date": "2026-12-04",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.107.0`, with engine `0.115.0` and editor `0.133.0`.",
+              "breaking": false
+            },
+            {
+              "text": "Cloud requests from the app spend less time looking up your sign-in, and no longer add two lines to the\napp log each time.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Choosing **Admin Dashboard** when its window is already open now brings that window to the front,\nrestoring it if it was minimized.",
+              "breaking": false
+            },
+            {
+              "text": "The Admin Dashboard's Usage Audit and Spend & Budgets tabs no longer fail with \"Token is expired\" after\nthe window has been open a while, including after your computer wakes from sleep. If your session can't\nbe renewed, a banner now asks you to sign in again instead of showing a raw API error.",
+              "breaking": false
+            },
+            {
+              "text": "Setting `HTTPS_PROXY` (and `NO_PROXY`) before launching the app now routes sign-in and Griptape\nCloud requests through that proxy, not just updates. Use it when the system proxy settings don't\nwork for the app.",
+              "breaking": false
+            },
+            {
+              "text": "**Back to Editor** in the Admin Dashboard now closes the dashboard and returns you to the editor. It previously did nothing.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "When \"remember me\" credential storage is on, your sign-in tokens are now encrypted on disk with your\nsystem's secure storage, like your API keys already were. A sign-in saved by an earlier version is\nencrypted the next time the app loads it. If you later install an older version, you'll need to sign in\nagain.",
+              "breaking": false
+            },
+            {
+              "text": "The sign-in callback the browser returns to now only accepts connections from your own machine.",
               "breaking": false
             }
           ]

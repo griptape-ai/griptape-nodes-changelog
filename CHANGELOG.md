@@ -56,6 +56,37 @@
   dead-ending the workflow.
   [#6505](https://github.com/griptape-ai/griptape-nodes-engine/issues/6505)
 
+### App 0.107.0
+
+#### Added
+
+- `gtn workflows run <file>` runs a saved workflow with license policy enforced and prints its output
+  as JSON; scripts get the same by passing `LicensedWorkflowExecutor` to its `aexecute_workflow`.
+  Both need a headless license in `GRIPTAPE_NODES_LICENSE`, checked offline without taking a seat,
+  and the command refuses workflows last saved before Griptape Nodes 0.83.0 until they are re-saved.
+
+#### Changed
+
+- **Breaking:** An engine on a Griptape license or an API key now refuses a `websocket_direct`
+  connection from another computer unless it presents a short-lived connect grant from the engine
+  registry, so an organization's `engine:connect` policy decides which engines may connect to which,
+  and a refused connection names the reason. Editors and tools on the same computer are unchanged,
+  but one that reaches the engine through port forwarding (Docker, WSL2, or a proxy) comes from
+  another address and is refused: run it on the engine's computer instead.
+- Griptape Nodes Engine is pinned to 0.115.0. See its
+  [release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.115.0).
+- The editor installed with the `editor` extra is pinned to 0.133.0.
+
+#### Fixed
+
+- Connecting to another engine that runs a different Griptape Nodes release now fails at once, naming
+  both engine versions, instead of failing later without saying why.
+- The `Address In Use` startup error now links to the docs on running more than one engine on a
+  machine, which cover giving an engine its own ports and `GTN_ENGINE_ID`.
+- Two engines started under the same engine ID (for example, a copied data directory) no longer
+  take over each other's engine registry record or engine connections. The second logs an error and
+  isn't discoverable until the first stops.
+
 ### Editor 133
 
 #### Added
@@ -147,6 +178,34 @@
   and markers are right for 30 fps and other non-24 fps footage. The rate comes from the engine's
   analysis of the file and needs engine 0.99.0 or later; videos it cannot analyze still count at
   24 fps.
+
+### Desktop 0.32.0
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.107.0`, with engine `0.115.0` and editor `0.133.0`.
+- Cloud requests from the app spend less time looking up your sign-in, and no longer add two lines to the
+  app log each time.
+
+#### Fixed
+
+- Choosing **Admin Dashboard** when its window is already open now brings that window to the front,
+  restoring it if it was minimized.
+- The Admin Dashboard's Usage Audit and Spend & Budgets tabs no longer fail with "Token is expired" after
+  the window has been open a while, including after your computer wakes from sleep. If your session can't
+  be renewed, a banner now asks you to sign in again instead of showing a raw API error.
+- Setting `HTTPS_PROXY` (and `NO_PROXY`) before launching the app now routes sign-in and Griptape
+  Cloud requests through that proxy, not just updates. Use it when the system proxy settings don't
+  work for the app.
+- **Back to Editor** in the Admin Dashboard now closes the dashboard and returns you to the editor. It previously did nothing.
+
+#### Security
+
+- When "remember me" credential storage is on, your sign-in tokens are now encrypted on disk with your
+  system's secure storage, like your API keys already were. A sign-in saved by an earlier version is
+  encrypted the next time the app loads it. If you later install an older version, you'll need to sign in
+  again.
+- The sign-in callback the browser returns to now only accepts connections from your own machine.
 
 ## 2026-12-03
 

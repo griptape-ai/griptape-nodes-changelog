@@ -114,6 +114,47 @@
       ]
     },
     {
+      "id": "app@0.108.0",
+      "component": "App",
+      "version": "0.108.0",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "With a license that includes artifact provenance, each image, video or audio file a node saves\nthrough Griptape Nodes now gets a record of the node, settings, source files and workflow that\nmade it, in the workspace's `griptape-nodes-provenance` folder. A file is never saved without\nits record: when the record can't be written, the save fails and names the reason.",
+              "breaking": false
+            },
+            {
+              "text": "The project template's `provenance` settings choose which kinds of file get records and how much\neach holds, and license policies can only lower this. When the organization's own policies name\n`RecordArtifactProvenance`, those policies decide alone, starting from the engine's default\nlevels, and the project's settings are ignored; a project with no provenance location then fails\nthe saves that need a record (see `docs/license-policy.md`). Files saved by nodes running in a\nlibrary worker, and image sequence frames, aren't recorded yet. Projects on the 0.x template get\nrecords once they are upgraded to template schema 1.x.",
+              "breaking": false
+            },
+            {
+              "text": "Clients of the engine can look up provenance records by file or content hash with\n`GetProvenanceForArtifactRequest`, `ListProvenanceRecordsForArtifactRequest`,\n`ListProvenanceRecordsForHashRequest`, `ListProvenancedArtifactsRequest` and\n`GetProvenancePayloadRequest`.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.116.0. See its\n[release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.116.0).",
+              "breaking": false
+            },
+            {
+              "text": "The editor installed with the `editor` extra is pinned to 0.134.0.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "editor@134",
       "component": "Editor",
       "version": "134",

@@ -99,6 +99,32 @@
   Isolated Execution, appear in that node's Logs panel.
   [#6557](https://github.com/griptape-ai/griptape-nodes-engine/issues/6557)
 
+### App 0.108.0
+
+#### Added
+
+- With a license that includes artifact provenance, each image, video or audio file a node saves
+  through Griptape Nodes now gets a record of the node, settings, source files and workflow that
+  made it, in the workspace's `griptape-nodes-provenance` folder. A file is never saved without
+  its record: when the record can't be written, the save fails and names the reason.
+- The project template's `provenance` settings choose which kinds of file get records and how much
+  each holds, and license policies can only lower this. When the organization's own policies name
+  `RecordArtifactProvenance`, those policies decide alone, starting from the engine's default
+  levels, and the project's settings are ignored; a project with no provenance location then fails
+  the saves that need a record (see `docs/license-policy.md`). Files saved by nodes running in a
+  library worker, and image sequence frames, aren't recorded yet. Projects on the 0.x template get
+  records once they are upgraded to template schema 1.x.
+- Clients of the engine can look up provenance records by file or content hash with
+  `GetProvenanceForArtifactRequest`, `ListProvenanceRecordsForArtifactRequest`,
+  `ListProvenanceRecordsForHashRequest`, `ListProvenancedArtifactsRequest` and
+  `GetProvenancePayloadRequest`.
+
+#### Changed
+
+- Griptape Nodes Engine is pinned to 0.116.0. See its
+  [release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.116.0).
+- The editor installed with the `editor` extra is pinned to 0.134.0.
+
 ### Editor 134
 
 #### Added

@@ -155,6 +155,35 @@
       ]
     },
     {
+      "id": "editor@135",
+      "component": "Editor",
+      "version": "135",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "The admin dashboard's Pricing page has an \"Export\" button that saves the organization's price list\nas CSV or JSON, priced as of the moment you export and at full precision rather than rounded to\nthe cent.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Selecting nodes on the canvas while connected to engine 0.116.0 no longer shows \"The engine could\nnot take the selection\" on every change. Canvas selection sync now needs engine 0.117.0 or newer.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "editor@134",
       "component": "Editor",
       "version": "134",
@@ -175,7 +204,7 @@
               "breaking": false
             },
             {
-              "text": "Nodes selected from a script (`cmd.select`) or by the agent are now selected on the canvas, and\n`cmd.ls(selected=True)` lists the nodes selected on the canvas in the order they were clicked.\nSwitching back to a tab shows what a script or the agent selected while it was in the background.\nNeeds engine 0.116.0 or newer.",
+              "text": "Nodes selected from a script (`cmd.select`) or by the agent are now selected on the canvas, and\n`cmd.ls(selected=True)` lists the nodes selected on the canvas in the order they were clicked.\nSwitching back to a tab shows what a script or the agent selected while it was in the background.\nNeeds engine 0.117.0 or newer.",
               "breaking": false
             },
             {

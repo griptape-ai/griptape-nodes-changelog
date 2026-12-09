@@ -125,6 +125,19 @@
   [release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.116.0).
 - The editor installed with the `editor` extra is pinned to 0.134.0.
 
+### Editor 135
+
+#### Added
+
+- The admin dashboard's Pricing page has an "Export" button that saves the organization's price list
+  as CSV or JSON, priced as of the moment you export and at full precision rather than rounded to
+  the cent.
+
+#### Fixed
+
+- Selecting nodes on the canvas while connected to engine 0.116.0 no longer shows "The engine could
+  not take the selection" on every change. Canvas selection sync now needs engine 0.117.0 or newer.
+
 ### Editor 134
 
 #### Added
@@ -137,7 +150,7 @@
 - Nodes selected from a script (`cmd.select`) or by the agent are now selected on the canvas, and
   `cmd.ls(selected=True)` lists the nodes selected on the canvas in the order they were clicked.
   Switching back to a tab shows what a script or the agent selected while it was in the background.
-  Needs engine 0.116.0 or newer.
+  Needs engine 0.117.0 or newer.
 - Hosts embedding `@griptape-ai/nodes-manage-ui` can pass `recoveryKey` in `ManageProvider` config.
   Changing it after the host can supply a token again retries the admin dashboard's failed reads in
   place, keeping the open section and the selected organization.

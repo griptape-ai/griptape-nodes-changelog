@@ -8,6 +8,186 @@
   ],
   "releases": [
     {
+      "id": "engine@0.116.0",
+      "component": "Engine",
+      "version": "0.116.0",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.115.0...v0.116.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "Agent Settings → Add Provider offers Anthropic: paste an Anthropic API key and pick from the models\nyour key can use, with no base URL to enter. Chat talks to the Anthropic Messages API directly,\nand model policy rules scoped to Anthropic or a Claude family apply to it as they do to Claude\nthrough Griptape Cloud. Failed model discovery now shows the URL that was actually requested.\n[#6540](https://github.com/griptape-ai/griptape-nodes-engine/issues/6540)",
+              "breaking": false
+            },
+            {
+              "text": "Applications that embed the engine can record where each saved file came from by installing an\nasync artifact capture hook with `EventManager.set_artifact_capture_hook`; with none installed,\nsaves are unchanged. A save whose required record can't be written fails with\n`provenance_write_failed` and the file is not saved; the producing node and situation ride\n`WriteFileRequest.provenance` and the record's details come back on\n`WriteFileResultSuccess.provenance`.",
+              "breaking": false
+            },
+            {
+              "text": "Node authors can mark a parameter deprecated with `deprecation=ParameterDeprecation(...)`, naming\nthe parameter that replaces it and an optional message. `DescribeNodeTypeRequest` reports it on\neach parameter, so MCP clients and the built-in chat leave deprecated inputs out of new workflows\nand use the replacement.\n[#6288](https://github.com/griptape-ai/griptape-nodes-engine/issues/6288)",
+              "breaking": false
+            },
+            {
+              "text": "`ProjectFileDestination.from_situation` accepts `producing_node`, the node saving the file, for its\nprovenance record. `ProjectFileParameter.build_file` passes its node, library and library version,\nso a record names the node that saved the file rather than guessing it from the running node.",
+              "breaking": false
+            },
+            {
+              "text": "Project templates on schema 1.x gain a `provenance` block, a `griptape-nodes-provenance`\ndirectory and a `save_artifact_provenance` situation, which set what a provenance record holds\nfor each kind of file and where records go; they take effect only with a license that records\nprovenance. See\n[Provenance settings](https://docs.griptapenodes.com/en/stable/guides/projects/customization/#provenance-settings).",
+              "breaking": false
+            },
+            {
+              "text": "Node libraries can give a publish target a Configuration node that remembers its publish settings.\nA library subclasses `ConfigurationNode` and names it with `configuration_node_type` in\n`PublishWorkflowRegisteredEventData`. The engine passes the node's values to\n`get_publish_options` and the publisher as `configuration`, adds the node before publishing if\nit isn't there yet, writes back the `configuration` the publisher returns, and saves the\nworkflow. A workflow published before this node existed instead kept its settings on a Start\nnode's metadata; a library falls back to reading that itself when `configuration` is empty. A\nbundle carries only its own target's Configuration node values: every other target's node goes\ninto the bundle at its defaults, while the workflow itself keeps every target's settings. A\nrun never executes a Configuration node, and copying or duplicating one is allowed, with a\nwarning that the copy won't be used for publishing. Node\nlibrary entries can set `hidden_from_library` to mark a node type as one users should not add\nfrom the node library or search; the editor does not filter on it yet, so it currently has no\nvisible effect. See [Publishing a workflow](https://github.com/griptape-ai/griptape-nodes-engine/blob/HEAD/docs/guides/publishing.md#for-library-authors).\n[#5179](https://github.com/griptape-ai/griptape-nodes-engine/issues/5179)",
+              "breaking": false
+            },
+            {
+              "text": "`RemoveParameterGroupFromNodeRequest` removes a group a user added to a node, with the parameters\ninside it, and leaves alone a parameter elsewhere on the node that has the same name. With\n`keep_children`, the group's children move into the group's own container, where the group was,\ninstead of being removed.\n[#6549](https://github.com/griptape-ai/griptape-nodes-engine/issues/6549)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "Rounded Image Preview Generation uses OpenImageIO when installed, with support for sources such\nas OpenEXR, Radiance HDR and DPX. PNG and WebP keep source transparency, including from GIFs.\nPNG previews keep the precision of 16-bit sources. Rounded previews omit source metadata such as\nGPS and author tags. PNG keeps compatible embedded ICC profiles; JPEG and WebP convert profiled\ncolours to sRGB. OpenEXR files containing only an alpha channel render as black with the source\ntransparency. Rounded JPEG previews keep the white background when half-float highlights are\nresized and where HDR images contain invalid opacity samples. Standard thumbnails and rounded\npreviews of animated WebP show the first frame on its full canvas.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Standard thumbnails and rounded previews keep the original colours of transparent BMP images\nwhen using OpenImageIO.",
+              "breaking": false
+            },
+            {
+              "text": "Standard thumbnails and rounded previews of OpenEXR files show a blank frame when all image\npixels lie outside the display window, even when the preview is resized.",
+              "breaking": false
+            },
+            {
+              "text": "OpenImageIO standard thumbnails and rounded previews keep the colours of transparent icons and\nDXT2 or DXT4 DDS textures.",
+              "breaking": false
+            },
+            {
+              "text": "A ForEach End node's error clears when the loop runs again, instead of staying until the workflow\nis reopened. [#6545](https://github.com/griptape-ai/griptape-nodes-engine/issues/6545)",
+              "breaking": false
+            },
+            {
+              "text": "MCP clients calling engine tools now get an explanatory error when a dispatch times out,\ninstead of an empty message: the text names the tool, says the engine may still complete the\nwork late, and tells the caller to verify the flow's state before retrying.\n[#6543](https://github.com/griptape-ai/griptape-nodes-engine/issues/6543)",
+              "breaking": false
+            },
+            {
+              "text": "OpenImageIO standard thumbnails render readable PNG images even when their optional source text\nis damaged. If source text preservation is enabled, the engine logs a warning and skips that text.",
+              "breaking": false
+            },
+            {
+              "text": "OpenImageIO standard thumbnails use the image's alpha channel for transparency. OpenEXR depth\nchannels no longer make PNG and WebP thumbnails transparent.",
+              "breaking": false
+            },
+            {
+              "text": "OpenImageIO standard PNG thumbnails retain compatible colour profiles and their colour values.\nStandard JPEG and WebP thumbnails convert profiled colours to sRGB.",
+              "breaking": false
+            },
+            {
+              "text": "OpenImageIO PNG thumbnails no longer inherit source text, such as notes and workflow details,\nwhen `preserve_source_metadata_in_thumbnails` is off.",
+              "breaking": false
+            },
+            {
+              "text": "Removing a parameter now fails, and leaves it in place, when one of its connections can't be\ndeleted, instead of removing it and reporting success. Removing a parameter group fails the same\nway, and the group and the parameters not yet removed stay in place. Removing a group that holds a\nparameter the node built fails before any of its parameters are removed.\n[#6549](https://github.com/griptape-ai/griptape-nodes-engine/issues/6549)",
+              "breaking": false
+            },
+            {
+              "text": "`RemoveParameterFromNodeRequest` now removes the parameter when a group shares its name, and\nremoving a group with it removes the group's own parameters even when another element shares one\nof their names.\n[#6549](https://github.com/griptape-ai/griptape-nodes-engine/issues/6549)",
+              "breaking": false
+            },
+            {
+              "text": "Warnings and other log lines from a node that runs in a worker, such as inside a group set to\nIsolated Execution, appear in that node's Logs panel.\n[#6557](https://github.com/griptape-ai/griptape-nodes-engine/issues/6557)",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editor@134",
+      "component": "Editor",
+      "version": "134",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "The Admin Dashboard has an \"API Reference\" section listing the Griptape Cloud API, where you can\nsend requests as yourself in the selected organization, or with an API key entered under\n\"Authentication\".",
+              "breaking": false
+            },
+            {
+              "text": "Adding the Anthropic chat provider asks only for an API key: the endpoint is filled in, the key\nfield starts at `ANTHROPIC_API_KEY`, and the model list loads as soon as the key is saved.",
+              "breaking": false
+            },
+            {
+              "text": "Nodes selected from a script (`cmd.select`) or by the agent are now selected on the canvas, and\n`cmd.ls(selected=True)` lists the nodes selected on the canvas in the order they were clicked.\nSwitching back to a tab shows what a script or the agent selected while it was in the background.\nNeeds engine 0.116.0 or newer.",
+              "breaking": false
+            },
+            {
+              "text": "Hosts embedding `@griptape-ai/nodes-manage-ui` can pass `recoveryKey` in `ManageProvider` config.\nChanging it after the host can supply a token again retries the admin dashboard's failed reads in\nplace, keeping the open section and the selected organization.",
+              "breaking": false
+            },
+            {
+              "text": "Professional organizations can choose, in Manage Projects → \"Provenance\", what each image, video\nand audio file saved in a project records about how it was made: \"Full workflow\" (the default),\n\"Producing node only\" (the node that made the file and its settings) or \"Off\". Needs engine\n0.116.0 or later.",
+              "breaking": false
+            },
+            {
+              "text": "The Admin Dashboard's Permission Editor has a \"Provenance\" category with a row each for image,\nvideo and audio files. Each row offers \"Full workflow\" (the default: the whole workflow plus the\nnode that made the file and its settings), \"Producing node only\" (the node and its settings) and\n\"Off\".",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "Clicking a node's \"Add parameter\" row opens the Add Parameter dialog, as the canvas right-click\n\"Add Parameter\" item does, so you pick the parameter's type up front instead of getting a string\nparameter to change afterwards.",
+              "breaking": false
+            },
+            {
+              "text": "Adding an Ollama provider preselects `llama3.2` when the Ollama server lists it.",
+              "breaking": false
+            },
+            {
+              "text": "Creating a secret from the AI provider setup under a name that already exists now warns that\nsaving replaces its value everywhere it is used, and the button reads \"Replace\".",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "The chat sidebar starts on the engine's default Griptape Cloud model instead of the first model in\nthe list, and keeps following that default until you pick a model. A model you pick is kept when\nthe default changes.",
+              "breaking": false
+            },
+            {
+              "text": "Saving from the workflow details dialog with a new file name, such as one linked to an edited\ndisplay name, now writes a new workflow file and leaves the old one on disk. It used to move the\nold file to the new name. \"Rename\" still moves the file.",
+              "breaking": false
+            },
+            {
+              "text": "When saving the canvas as an image or using it as a thumbnail fails, the error says why: nothing on\nthe canvas, the canvas isn't ready yet (reload the workflow), or the render error.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.115.0",
       "component": "Engine",
       "version": "0.115.0",

@@ -8,6 +8,56 @@
   ],
   "releases": [
     {
+      "id": "engine@0.117.0",
+      "component": "Engine",
+      "version": "0.117.0",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.116.0...v0.117.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "Scripts can now select nodes with `cmd.select(...)` and read the selection back with\n`cmd.ls(selected=True)`. The editor and the MCP server can do the same through\n`SetSelectionRequest` and `GetSelectionRequest`.\n[#384](https://github.com/griptape-ai/griptape-nodes-engine/issues/384)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Deprecated",
+          "entries": [
+            {
+              "text": "`ResolveToolApprovalsRequest`'s `additional_mcp_servers`, `library_mcp_servers`,\n`provider_name`, and `model_name` are deprecated. A resolve continues with the paused run's\nrecorded configuration and ignores them, falling back to them only when the conversation has no\nrecord of that run. Stop sending them; they will be removed in 0.118.0.\n[#6554](https://github.com/griptape-ai/griptape-nodes-engine/issues/6554)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "A sidebar chat reply that continues after you approve a tool can change the workflow again. Each\nedit it made after the approval used to fail after 30 seconds with a bare \"returned an error\",\nthen appear once the reply ended. `ResolveToolApprovalsRequest` now answers with\n`ResolveToolApprovalsResultSuccess` and `ResolveToolApprovalsResultFailure`, which carry the\nsame fields as `RunAgentResultSuccess` and `RunAgentResultFailure`.\n[#6544](https://github.com/griptape-ai/griptape-nodes-engine/issues/6544)",
+              "breaking": false
+            },
+            {
+              "text": "Updating a library or switching its ref in \"Library Management\" now restarts the library's\nworker, so its nodes run the new code. Before, the worker kept running the code it had loaded,\nand kept running on the engine `distributed_execution.library_engines` named when it started,\nuntil the libraries were refreshed or the engine restarted.",
+              "breaking": false
+            },
+            {
+              "text": "Answering a sidebar chat's tool approval now continues the turn with the provider, model, and MCP\nservers the paused run used. Before, a `ResolveToolApprovalsRequest` that named no servers\ncontinued without them, so the approved call failed as \"Unknown tool name\", and one that named\nno provider or model continued on the default ones.\n[#6554](https://github.com/griptape-ai/griptape-nodes-engine/issues/6554)",
+              "breaking": false
+            },
+            {
+              "text": "A node that runs in its library's worker now runs with the values the editor shows, when setting\none of its parameters resets another. Before, a reopened workflow could run with a different\nchoice, such as `Build Pipeline` building `Wan2.1-I2V-14B-480P` when `Wan2.2-I2V-A14B` was\nselected.\n[#6561](https://github.com/griptape-ai/griptape-nodes-engine/issues/6561)",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.116.0",
       "component": "Engine",
       "version": "0.116.0",
@@ -107,6 +157,39 @@
             },
             {
               "text": "Warnings and other log lines from a node that runs in a worker, such as inside a group set to\nIsolated Execution, appear in that node's Logs panel.\n[#6557](https://github.com/griptape-ai/griptape-nodes-engine/issues/6557)",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "app@0.109.0",
+      "component": "App",
+      "version": "0.109.0",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.117.0. See its\n[release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.117.0).",
+              "breaking": false
+            },
+            {
+              "text": "The editor installed with the `editor` extra is pinned to 0.135.0.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Selecting nodes in the editor no longer shows \"The engine could not take the selection\" on every\nchange, as it did in 0.108.0.",
               "breaking": false
             }
           ]
@@ -251,6 +334,35 @@
             },
             {
               "text": "When saving the canvas as an image or using it as a thumbnail fails, the error says why: nothing on\nthe canvas, the canvas isn't ready yet (reload the workflow), or the render error.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop@0.33.0",
+      "component": "Desktop",
+      "version": "0.33.0",
+      "date": "2026-12-09",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.109.0`, with engine `0.117.0` and editor `0.135.0`.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "A `NO_PROXY` entry such as `example.com` now also skips the proxy for its subdomains in sign-in and\nAPI requests, as it already did for the engine and updates.",
               "breaking": false
             }
           ]

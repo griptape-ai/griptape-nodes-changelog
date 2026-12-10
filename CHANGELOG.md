@@ -4,6 +4,46 @@
 
 ## 2026-12-09
 
+### [Engine 0.117.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.116.0...v0.117.0)
+
+#### Added
+
+- Scripts can now select nodes with `cmd.select(...)` and read the selection back with
+  `cmd.ls(selected=True)`. The editor and the MCP server can do the same through
+  `SetSelectionRequest` and `GetSelectionRequest`.
+  [#384](https://github.com/griptape-ai/griptape-nodes-engine/issues/384)
+
+#### Deprecated
+
+- `ResolveToolApprovalsRequest`'s `additional_mcp_servers`, `library_mcp_servers`,
+  `provider_name`, and `model_name` are deprecated. A resolve continues with the paused run's
+  recorded configuration and ignores them, falling back to them only when the conversation has no
+  record of that run. Stop sending them; they will be removed in 0.118.0.
+  [#6554](https://github.com/griptape-ai/griptape-nodes-engine/issues/6554)
+
+#### Fixed
+
+- A sidebar chat reply that continues after you approve a tool can change the workflow again. Each
+  edit it made after the approval used to fail after 30 seconds with a bare "returned an error",
+  then appear once the reply ended. `ResolveToolApprovalsRequest` now answers with
+  `ResolveToolApprovalsResultSuccess` and `ResolveToolApprovalsResultFailure`, which carry the
+  same fields as `RunAgentResultSuccess` and `RunAgentResultFailure`.
+  [#6544](https://github.com/griptape-ai/griptape-nodes-engine/issues/6544)
+- Updating a library or switching its ref in "Library Management" now restarts the library's
+  worker, so its nodes run the new code. Before, the worker kept running the code it had loaded,
+  and kept running on the engine `distributed_execution.library_engines` named when it started,
+  until the libraries were refreshed or the engine restarted.
+- Answering a sidebar chat's tool approval now continues the turn with the provider, model, and MCP
+  servers the paused run used. Before, a `ResolveToolApprovalsRequest` that named no servers
+  continued without them, so the approved call failed as "Unknown tool name", and one that named
+  no provider or model continued on the default ones.
+  [#6554](https://github.com/griptape-ai/griptape-nodes-engine/issues/6554)
+- A node that runs in its library's worker now runs with the values the editor shows, when setting
+  one of its parameters resets another. Before, a reopened workflow could run with a different
+  choice, such as `Build Pipeline` building `Wan2.1-I2V-14B-480P` when `Wan2.2-I2V-A14B` was
+  selected.
+  [#6561](https://github.com/griptape-ai/griptape-nodes-engine/issues/6561)
+
 ### [Engine 0.116.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.115.0...v0.116.0)
 
 #### Added
@@ -99,6 +139,19 @@
   Isolated Execution, appear in that node's Logs panel.
   [#6557](https://github.com/griptape-ai/griptape-nodes-engine/issues/6557)
 
+### App 0.109.0
+
+#### Changed
+
+- Griptape Nodes Engine is pinned to 0.117.0. See its
+  [release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.117.0).
+- The editor installed with the `editor` extra is pinned to 0.135.0.
+
+#### Fixed
+
+- Selecting nodes in the editor no longer shows "The engine could not take the selection" on every
+  change, as it did in 0.108.0.
+
 ### App 0.108.0
 
 #### Added
@@ -182,6 +235,17 @@
   old file to the new name. "Rename" still moves the file.
 - When saving the canvas as an image or using it as a thumbnail fails, the error says why: nothing on
   the canvas, the canvas isn't ready yet (reload the workflow), or the render error.
+
+### Desktop 0.33.0
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.109.0`, with engine `0.117.0` and editor `0.135.0`.
+
+#### Fixed
+
+- A `NO_PROXY` entry such as `example.com` now also skips the proxy for its subdomains in sign-in and
+  API requests, as it already did for the engine and updates.
 
 ## 2026-12-04
 

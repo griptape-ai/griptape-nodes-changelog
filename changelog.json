@@ -8,6 +8,74 @@
   ],
   "releases": [
     {
+      "id": "engine@0.118.0",
+      "component": "Engine",
+      "version": "0.118.0",
+      "date": "2026-12-11",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.117.0...v0.118.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "`GetEngineAccessRequest` returns the address of the engine's MCP server, its token, and\nwhether the token comes from an environment variable or a saved secret, so a client can show an\nartist what to paste into Claude Code, Cursor, or another MCP client.",
+              "breaking": false
+            },
+            {
+              "text": "Scripts and the MCP server can now bring nodes into view in the editor with `cmd.frame(...)` or\n`FrameNodesRequest`. By default it zooms to fit the nodes. `center=True` pans to them at the\ncurrent zoom. With no names it uses the selection.\n[#6568](https://github.com/griptape-ai/griptape-nodes-engine/issues/6568)",
+              "breaking": false
+            },
+            {
+              "text": "Organization admins can now allow or block tools on Griptape Nodes' MCP server, the engine's\nown and those libraries serve, in license policy with the `InvokeMCPTool` action: by server\n(`MCPServer::\"engine\"`, `MCPServer::\"library:<slug>\"`), by tool id, or by the tool's `read_only`\nflag. Tools on MCP servers added under \"Settings > MCP Servers\" are not checked. The engine's\ntools that only read state, such as `ListNodesInFlowRequest`, are now marked read-only, which MCP\nclients also see. Under a Production (Deny All) license with a project open, these tools are\nrefused unless a policy permits `InvokeMCPTool`. See\n[Cedar policies](https://github.com/griptape-ai/griptape-nodes-engine/blob/HEAD/docs/enterprise/cedar_policies.md).",
+              "breaking": false
+            },
+            {
+              "text": "A publish target with a Configuration node can set `library_pre_run_hook` and\n`library_post_run_hook` on `PublishWorkflowRegisteredEventData` to change a published workflow's\ninput before it runs and its output before it's returned, without subclassing a workflow\nexecutor. `WorkflowPackager` also gains `write_templated_file`, for bundling a library's own\ntemplated file, and `package_to_zip`, for zipping a folder bundle. No library uses these yet.\n[#5179](https://github.com/griptape-ai/griptape-nodes-engine/issues/5179)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** The engine's MCP server now only accepts apps you've set up: every request must\nsend `Authorization: Bearer <token>`, so no other program on your computer can control Griptape\nNodes. To reconnect Claude Code, Cursor, VS Code or Claude Desktop, open\n\"Settings > MCP Servers > Connect Other Apps\", click \"Generate Token\", then \"Copy Config\" for\nyour app. The editor's chat agent needs no changes. Set\n`GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false` for clients that can't send headers. See\n[Connect External MCP Clients](https://github.com/griptape-ai/griptape-nodes-engine/blob/HEAD/docs/guides/mcp/external_clients.md#token).",
+              "breaking": true
+            }
+          ]
+        },
+        {
+          "type": "Removed",
+          "entries": [
+            {
+              "text": "**Breaking:** `ResolveToolApprovalsRequest` no longer has `additional_mcp_servers`,\n`library_mcp_servers`, `provider_name`, or `model_name`, which 0.117.0 deprecated. A resolve\ncontinues with the paused run's recorded configuration. When the conversation has no record of\nthat run, the resolve fails and asks for a new message, instead of continuing with what the request\nnamed. Clients that send these fields as JSON keep working, because the engine ignores them;\nPython code that passes them to the request must drop them.\n[#6554](https://github.com/griptape-ai/griptape-nodes-engine/issues/6554)",
+              "breaking": true
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Worker processes no longer start their own MCP server. Each one used to bind a random port that\nno client knew about.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "The engine's MCP server now refuses requests addressed to any host name other than `localhost`\nor `127.0.0.1` while bound to `localhost`, so a web page can no longer reach it through DNS\nrebinding.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.117.0",
       "component": "Engine",
       "version": "0.117.0",

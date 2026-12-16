@@ -8,6 +8,52 @@
   ],
   "releases": [
     {
+      "id": "engine@0.119.0",
+      "component": "Engine",
+      "version": "0.119.0",
+      "date": "2026-12-16",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.118.0...v0.119.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The new `image_processing_backend` setting chooses whether the engine generates image thumbnails\nand previews with Pillow or OpenImageIO. It defaults to `pillow`, so installing the\n`openimageio` extra no longer switches the backend on its own. If you installed the extra to use\nOpenImageIO, set `image_processing_backend` to `openimageio` to keep it; existing previews are\nregenerated with Pillow otherwise. Choosing `openimageio` without it installed, or an unknown\nvalue, logs a warning and uses Pillow.\n[#6625](https://github.com/griptape-ai/griptape-nodes-engine/issues/6625)",
+              "breaking": false
+            },
+            {
+              "text": "In projects using the current project template, files a node saves to the static files folder\nwith the keep-existing-files policy (`create_new`) now get padded names on a collision\n(`image.png` → `image_001.png`) instead of `image_1.png`, matching how dragged-in files are\nnamed. The default policy for static saves is still overwrite, so most workflows see no change;\nlegacy-template projects and existing `_1`-style files are untouched.\n[#6609](https://github.com/griptape-ai/griptape-nodes-engine/issues/6609)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Dragging a file into the editor no longer overwrites a same-named file in the project's\n`inputs/` folder; the upload now gets an incremented name (`foo.mp4` → `foo_1.mp4`), matching\nhow node outputs behave. This also fixes the dragged file being destroyed when it was dragged\nfrom the `inputs/` folder itself.\n[#6592](https://github.com/griptape-ai/griptape-nodes-engine/issues/6592)",
+              "breaking": false
+            },
+            {
+              "text": "Files dragged into the editor now use the project template's padded index when the name is taken\n(`foo.png` → `foo_001.png`), as the `copy_external_file` situation promises, instead of\n`foo_1.png`. Any custom situation whose macro carries an index slot (`{###?:^_}`) gets the same\npadded names on collision. Existing `_1`-style files are untouched.\n[#6591](https://github.com/griptape-ai/griptape-nodes-engine/issues/6591)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "Griptape Nodes Engine now requires griptape 1.14.1 or later, whose web scraper only fetches\npublic HTTP(S) addresses.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.118.0",
       "component": "Engine",
       "version": "0.118.0",

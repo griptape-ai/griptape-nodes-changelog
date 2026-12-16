@@ -40,6 +40,36 @@
 - Griptape Nodes Engine now requires griptape 1.14.1 or later, whose web scraper only fetches
   public HTTP(S) addresses.
 
+### App 0.110.0
+
+#### Added
+
+- License policies can allow or block the tools on Griptape Nodes' MCP servers with the
+  `InvokeMCPTool` action, by server, by tool, or by whether the tool is read-only. The engine's MCP
+  servers and tools are published to the engine registry so the Permission Editor can list them.
+- Griptape Nodes now installs OpenImageIO alongside Pillow, so the engine's
+  `image_processing_backend` setting can switch image thumbnails and previews to `openimageio`.
+  Pillow stays the default.
+
+#### Changed
+
+- **Breaking:** With a project open, an allow-list policy must now permit `InvokeMCPTool`, or MCP
+  tool calls are denied. Before, an allow-list let a call through when it permitted the requests the
+  tool sends.
+- Griptape Nodes Engine is pinned to 0.119.0. See its
+  [release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.119.0).
+
+#### Security
+
+- Griptape Nodes now requires griptape 1.14.1 or later, whose web scraper only fetches public
+  HTTP(S) addresses.
+
+### Desktop 0.34.0
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.110.0`, with engine `0.119.0` and editor `0.135.0`.
+
 ## 2026-12-11
 
 ### [Engine 0.118.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.117.0...v0.118.0)

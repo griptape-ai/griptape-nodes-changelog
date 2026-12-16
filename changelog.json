@@ -54,6 +54,72 @@
       ]
     },
     {
+      "id": "app@0.110.0",
+      "component": "App",
+      "version": "0.110.0",
+      "date": "2026-12-16",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "License policies can allow or block the tools on Griptape Nodes' MCP servers with the\n`InvokeMCPTool` action, by server, by tool, or by whether the tool is read-only. The engine's MCP\nservers and tools are published to the engine registry so the Permission Editor can list them.",
+              "breaking": false
+            },
+            {
+              "text": "Griptape Nodes now installs OpenImageIO alongside Pillow, so the engine's\n`image_processing_backend` setting can switch image thumbnails and previews to `openimageio`.\nPillow stays the default.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** With a project open, an allow-list policy must now permit `InvokeMCPTool`, or MCP\ntool calls are denied. Before, an allow-list let a call through when it permitted the requests the\ntool sends.",
+              "breaking": true
+            },
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.119.0. See its\n[release notes](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.119.0).",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "Griptape Nodes now requires griptape 1.14.1 or later, whose web scraper only fetches public\nHTTP(S) addresses.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop@0.34.0",
+      "component": "Desktop",
+      "version": "0.34.0",
+      "date": "2026-12-16",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.110.0`, with engine `0.119.0` and editor `0.135.0`.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.118.0",
       "component": "Engine",
       "version": "0.118.0",

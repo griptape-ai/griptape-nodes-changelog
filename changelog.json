@@ -8,6 +8,84 @@
   ],
   "releases": [
     {
+      "id": "engine@0.120.0",
+      "component": "Engine",
+      "version": "0.120.0",
+      "date": "2026-12-17",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.119.0...v0.120.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** The engine's MCP server now listens on `GTN_MCP_SERVER_HOST` and\n`GTN_MCP_SERVER_PORT` exactly. A port already in use stops the engine at startup instead of\nmoving the server to another port, and `GTN_MCP_SERVER_PORT=0` and `GTN_MCP_SERVER_LOG_LEVEL` are\ngone. To run more than one engine on a computer, give each its own `GTN_MCP_SERVER_PORT`, such as\n`8135`. See [Connect External MCP Clients](https://github.com/griptape-ai/griptape-nodes-engine/blob/HEAD/docs/guides/mcp/external_clients.md#overrides).",
+              "breaking": true
+            },
+            {
+              "text": "**Breaking:** A library's MCP tool must now use a request type registered with\n`@PayloadRegistry.register`, because the engine checks every tool call against the license\npolicy. A library whose tool's request type isn't registered fails to load its MCP tools, with an\n`MCPToolRegistrationProblem` naming the type.",
+              "breaking": true
+            },
+            {
+              "text": "A chat run, resume, or `ConfigureAgentRequest` that names a chat provider not in the current\n`agent.providers` list now fails, naming the provider, instead of silently running on Griptape\nCloud with that provider's model name.",
+              "breaking": false
+            },
+            {
+              "text": "`ffmpeg_directory` set in a project or workspace config file is now ignored, with a warning; set\nit in your user config or as an environment variable instead. ffmpeg binaries belong to the\nmachine running the engine, not to a single project or workspace.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "A chat provider entry in `agent.providers` with no `model` no longer stops the engine from\nstarting.",
+              "breaking": false
+            },
+            {
+              "text": "Chat providers (`agent.providers`) and the active provider now show up when a project or\nworkspace config supplies them, instead of only what was present at engine startup.",
+              "breaking": false
+            },
+            {
+              "text": "Setting `agent.system_prompt` in Settings now applies to the chat agent's next run, instead of\nonly the value present when the engine started.",
+              "breaking": false
+            },
+            {
+              "text": "A custom OpenAI-compatible agent provider now works with no API key, for servers that don't\ncheck auth. A provider that names an API key secret that isn't set now fails with an error naming\nthat secret.\n[#6624](https://github.com/griptape-ai/griptape-nodes-engine/issues/6624)",
+              "breaking": false
+            },
+            {
+              "text": "Models listed in a project's `models_to_download` now download when that project becomes\ncurrent, including at startup. Before, only the list in effect when the engine started was\ndownloaded, so a project's own list could be skipped.",
+              "breaking": false
+            },
+            {
+              "text": "A project template's `environment` entries that set `GTN_CONFIG_*` values now take effect as\nsoon as the project activates, instead of waiting for the next unrelated config write. One\neffect: re-selecting a project whose template sets `libraries_directory` or\n`workspace_directory` through the environment no longer spuriously reloads libraries and\ncloses open workflows on every re-select.",
+              "breaking": false
+            },
+            {
+              "text": "The parameter values recorded with a saved file (the sidecar JSON and an image's embedded\nmetadata) now give an image, audio or other in-memory file as one line with its name and size,\nsuch as `ImageArtifact 'render.png' (300 KB)`, including inside a list, a set or an object a node\nlibrary defines. Other artifacts are recorded as their value, so a media file appears as its path\nand a text artifact as its text. An object that a saved workflow can't save appears as its type's\nname, not its memory address.\n[#6612](https://github.com/griptape-ai/griptape-nodes-engine/issues/6612)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "The engine's MCP server now refuses browser requests from pages other than the Griptape Nodes\neditors and the origins in `transport_allowed_origins`, so a web page can no longer reach it\nunder any host name.",
+              "breaking": false
+            },
+            {
+              "text": "Requests made by the MCP server's tools, for external MCP clients and the editor's chat agent,\nnow pass the license wire policy, as the same requests sent from the editor do. A license policy\nthat blocks a request type used to miss it when an MCP tool sent it.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.119.0",
       "component": "Engine",
       "version": "0.119.0",

@@ -79,6 +79,163 @@
   selections of `gpt-image-1.5`, `gpt-image-1-mini`, `gpt-image-1`, and `dall-e-3` load as
   `gpt-image-2`. [#6181](https://github.com/griptape-ai/griptape-nodes-engine/issues/6181)
 
+### Editor 136
+
+#### Added
+
+- 3D models have viewer settings behind a gear button, in the node's 3D display and in the
+  lightbox: lighting presets and exposure, background, shading (Lit, Clay, Wire, Normals, Matcap),
+  a wireframe overlay with opacity, grid, axes, an orientation gizmo, mesh stats, and "Reset view". The lightbox adds a Spin switch,
+  and its spin pauses while you drag the model. In fullscreen the settings stay open beside the
+  model. In a node, the settings open beside it and drag by their handle. They're also under
+  Editor Settings → 3D Viewer Settings, are saved to your user config, and apply to every 3D viewer.
+- When the chat agent needs you to pick between options, it shows them as buttons. Click one to
+  answer, or type your own reply.
+- The agent can now open a part of the editor and highlight it when it tells you where something
+  is, such as a menu item, a Settings page, or a node's parameter. The editor acts on the engine's
+  `ShowUITargetRequest` and reports back whether it worked, with the nearby ids when it did not, and
+  answers `ListUITargetsRequest` with what can be shown, including the items of closed menus. With
+  `HideUITargetRequest` the agent can close the Settings window, menu or left rail popover it
+  opened, or everything it opened at once. When you ask the agent to switch to another workflow
+  open in this window, or to show a node in one, the editor brings that workflow's tab forward.
+  Menus, panels, and Settings never switch tabs. With two editor windows open, only the window you
+  asked the agent from acts, on engines that support it. Engines that don't send these requests are
+  unaffected.
+- Settings → "MCP Servers" has a new "Connect Other Apps" item that shows the engine's own MCP
+  server address, lets you generate or regenerate its access token, and copies a ready-to-paste
+  config for Claude Code, Cursor, VS Code, or Claude Desktop. Requires engine 0.118.0 or newer.
+- Dropping a wire from a port onto empty canvas, or the empty middle of a group, now opens the
+  "Add Node" menu there and connects the node you pick to that port, preferring a free-form input
+  such as `prompt` over a dropdown such as `model`. A wire that fits a list input, such as an image
+  into Describe Image's "images", fills a new row of that list. Typing `@` in that menu lists the
+  ports of nodes already on the canvas instead, such as `@Text` or `@Agent.prompt`, and picking one
+  connects to it.
+- The File menu has **Create from Template...**, which opens the workflow list showing only
+  templates, and **Import Workflow...**, which picks a workflow `.py` file and opens it.
+- Scripts and the agent can now bring nodes into view on the canvas. The editor zooms to fit them,
+  without zooming in past 100%, or pans to center on them at the current zoom, and `` ` `` goes back
+  to the previous view. Needs engine 0.118.0 or newer.
+- New beta feature "Move groups by their header" (Settings → "Beta Features"): an expanded group
+  only moves when dragged by its header, and dragging the rest of the group pans the canvas.
+  Hovering any other node shows a move cursor and highlights the node wherever a drag would move
+  it, and not over its fields and buttons.
+- Holding Alt (Option on Mac) while dragging a node inserts it into the connections it covers, or pulls
+  it out of its chain and joins its neighbours, and holding it alone says so at the bottom of the
+  canvas. Shaking a dragged node also pulls it out.
+- The Admin Dashboard's Permission Editor has an "MCP tools" category with rows for allowing or
+  blocking tools on Griptape's MCP server: "Use MCP tools by server", "Use specific MCP tools", and
+  "Use MCP tools that change state".
+- The file pickers on image, video, and audio parameters now offer every format the engine can
+  read, rather than the four or five each listed before: GIF, BMP, TIFF and TGA for images; FLAC,
+  Opus, M4A and M4B for audio; MKV, M4V, FLV and WMV for video.
+- Parameters and groups you added to a node now have "Move Up", "Move Down", and "Move to" items in
+  their right sidebar menu, to reorder them and move them in and out of groups. This needs engine
+  0.121.0 or later.
+- The right sidebar's "Add Parameter" dialog now has a "Group" mode that adds an empty parameter
+  group to a node. You can delete a group you added from its menu and rename it in place. Adding a
+  parameter or group inside another group needs engine 0.121.0 or later.
+- The Admin Dashboard's Pricing tab has a search box, a rate-kind filter and an A→Z/Z→A name
+  sort, and each model section collapses.
+- The editor can now open a part of itself and highlight it with a ring, so an agent or a host can
+  show you where something is: a menu item, a panel, a Settings page or option, a node in the node
+  library on the left rail, or a node and its parameter on the canvas. Hosts ask for it with the
+  `#show?target=<id>` URL hash, for example `#show?target=editor.menu.file.save-as`.
+- Crop Image, Crop Video and other widgets that edit their node's settings now have an "Enlarge"
+  button that opens the widget in a large dialog with those settings beside it. Escape or the close
+  button returns it to the node.
+
+#### Changed
+
+- **Breaking:** The local dev editor (`npm run dev`) and the editor an engine serves at its own
+  address now authenticate their direct engine connection with the engine's access token, read
+  from `VITE_ENGINE_ACCESS_TOKEN` in `.env.local` or from the engine's own runtime config. The
+  hosted editor at a Griptape Cloud organization's engine authenticates with a Cloud connect
+  grant instead. Requires an engine and `@griptape-ai/nodes-bridge` version that accept this
+  credential on a direct connection.
+- When the agent asks to run a tool in a workflow other than the one you're viewing, its approval
+  card now says "Runs in '<name>', not the workflow you're viewing" and offers only "Approve once"
+  and "Deny". Approving another card for the conversation never approves it. Needs
+  engine 0.122.0 or later.
+  [#6658](https://github.com/griptape-ai/griptape-nodes-engine/issues/6658)
+- The script editor's File → "Load..." and "Append..." now open the in-app file browser instead of
+  the OS file picker, matching how node asset parameters pick files. This is the same on every
+  engine, including cloud and remote, so a script already on the engine host can be loaded, and a
+  file that cannot be read or is not text now says so in a toast instead of failing with nothing
+  on screen.
+- Settings → "MCP Servers" → "Connect Other Apps" now describes the engine's access token as
+  covering scripts, DCC panels, and MCP clients, not only MCP. When Griptape Nodes Desktop set the
+  token for its own managed engine, the note links to Desktop's Settings, where it can be changed.
+- The file browser's preview pane now asks the engine to render a preview instead of reading the
+  whole file over the websocket. Images over 10 MB and formats the browser cannot decode on its
+  own, such as TIFF and TGA, show a thumbnail instead of "Preview not available", video and audio
+  play instead of showing a "Binary file" stub, and image sequences scrub without pulling every
+  frame's bytes. 3D models and splats still say there is no preview, since the engine has no
+  renderer for them.
+- Find node now rings the node it jumps to once, holding for about two seconds and following the
+  node as the canvas settles, where it used to pulse twice.
+- Replacing an asset through the in-app file browser now points the parameter at the file where it
+  already lives, rather than copying it into the workspace as the OS picker did. The workflow
+  stays in sync with edits to that file, but moving or deleting it, or opening the workflow on
+  another machine, leaves the parameter unresolved. To bring in a file from your own computer,
+  including on a cloud or remote engine, drag it onto the parameter, which uploads it as before.
+- Clearing the search box in Settings, in a settings table, or in the file browser's filter now
+  puts the cursor back in the box, and every clear button's tooltip reads "Clear search".
+- With "Route Connections Around Nodes" on, Step and Smooth Step connections now take the route with
+  the fewest turns. Each vertical run sits halfway between the nodes on either side, turning as late
+  as it can, and a run that passes over or under a node sits 40px off it when the other side is
+  open. Nodes above or below a connection are avoided however far away they are. "Space Out
+  Overlapping Connections" works as before.
+
+#### Removed
+
+- The file picker on a video parameter no longer offers `.ogg`, which the engine's video reader
+  does not support. Audio parameters still offer it.
+
+#### Fixed
+
+- Error toasts such as "ResolveNode Failed" now show the engine's explanation, for example that the
+  node is already running, instead of a title with no description.
+  [#5562](https://github.com/griptape-ai/griptape-nodes-engine/issues/5562)
+- The chat sidebar's message input opens at its normal height instead of starting tall and
+  shrinking on the first keystroke.
+- The Error Details dialog wraps long error lines, such as ones holding a long URL, instead of
+  cutting them off at the right edge of the description box.
+- Adding or removing a folder favorite updates the star on that folder's row in the file browser
+  list straight away, instead of leaving it stale until something else redrew the list.
+- The file browser's inline rename now shows why a name was rejected — "Name cannot be empty" or
+  "Name contains invalid characters" — and shows its spinner while the rename is in flight.
+  Previously both were silent and the rename looked like it had done nothing.
+- Renaming a file or folder in the file browser no longer drops the last character of the new
+  name, so typing `subfolder` no longer leaves a folder called `subfolde` on disk. Creating a new
+  folder, which opens the same inline rename, was affected too.
+- On Windows, renaming a folder you just created in the file browser no longer moves it to the
+  workspace root and fails with "Destination path already exists". Opening a file also selects the
+  right row and the right frame of an image sequence.
+- Resizing a group so that a node ends up outside it no longer makes the node jump across the
+  canvas. The node leaves the group and stays where it was.
+- The left sidebar's Favorites, Nodes, Libraries and Refresh Libraries buttons now have accessible
+  names, so screen readers announce them instead of an unlabeled button.
+- Picking or uploading an image, video, or audio file now reads its dimensions, duration and
+  format from the engine instead of decoding it in the browser. A format the browser cannot
+  decode, such as TIFF, TGA or ProRes, no longer leaves the spinner running forever with the
+  parameter unset, and a file picked in the in-app browser keeps the details panel it used to
+  lose.
+- Replacing an image, video, audio, splat, or 3D model on a node now opens the in-app file browser
+  at the asset it is replacing, instead of the OS file picker that always reopened wherever the
+  last upload happened. This is the same on every engine, including cloud and remote, where the
+  button previously opened the OS picker and could not reach files already on the engine, such as
+  a previous run's output.
+- Dropping wires on lists on two nodes in quick succession now connects both new rows. Before, the
+  first node was left with an empty row. A second drop on the same node while its first row is still
+  being added now says "Still adding a parameter" instead of leaving a row empty.
+- Opening Settings by a link such as `#settings` while Settings is already open now switches to the
+  page the link names. It used to stay on the page you had clicked to when the link named the page
+  Settings was last opened on.
+- A TIFF or TGA file set on a node parameter now renders wherever the node shows it,
+  including zoomed in and in the lightbox, instead of showing a thumbnail that went blank. The
+  editor asks the engine to render formats the browser cannot decode rather than loading the
+  original file.
+
 ## 2026-12-17
 
 ### [Engine 0.120.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.119.0...v0.120.0)

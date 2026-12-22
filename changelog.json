@@ -372,6 +372,35 @@
       ]
     },
     {
+      "id": "desktop@0.35.0",
+      "component": "Desktop",
+      "version": "0.35.0",
+      "date": "2026-12-22",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "Settings now has an Engine Access Token control for the engine this app runs: copy it for\nConnect Other Apps, or regenerate it (which restarts the engine and disconnects anything using\nthe old one).",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "The bundled version of the Griptape Nodes app has been updated to `0.111.0`, with engine `0.121.0` and editor `0.136.0`.",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.120.0",
       "component": "Engine",
       "version": "0.120.0",

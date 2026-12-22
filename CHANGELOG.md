@@ -317,6 +317,18 @@
   editor asks the engine to render formats the browser cannot decode rather than loading the
   original file.
 
+### Desktop 0.35.0
+
+#### Added
+
+- Settings now has an Engine Access Token control for the engine this app runs: copy it for
+  Connect Other Apps, or regenerate it (which restarts the engine and disconnects anything using
+  the old one).
+
+#### Changed
+
+- The bundled version of the Griptape Nodes app has been updated to `0.111.0`, with engine `0.121.0` and editor `0.136.0`.
+
 ## 2026-12-17
 
 ### [Engine 0.120.0](https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.119.0...v0.120.0)

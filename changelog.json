@@ -8,6 +8,84 @@
   ],
   "releases": [
     {
+      "id": "engine@0.121.0",
+      "component": "Engine",
+      "version": "0.121.0",
+      "date": "2026-12-22",
+      "yanked": false,
+      "url": "https://github.com/griptape-ai/griptape-nodes-engine/compare/v0.120.0...v0.121.0",
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "The chat agent can now ask a multiple-choice question when it needs you to pick between options.\nYour next message is the answer, and anything that needs approval waits until after it.",
+              "breaking": false
+            },
+            {
+              "text": "The chat agent can now move to another open workflow, or start a new one, when you ask, and keeps\nworking there for the rest of the chat. The editor stays on the workflow you're viewing unless you\nask the agent to switch you to it. Tools you allowed for the chat run without asking only in the\nchat's own workflow; elsewhere the agent asks each time.\n[#6653](https://github.com/griptape-ai/griptape-nodes-engine/issues/6653)",
+              "breaking": false
+            },
+            {
+              "text": "`GetLoopPassForNodeRequest` names the node the artist placed and the pass of each loop it is running\nin, for a node running inside a loop: which pass it is, how many passes the loop is set to run, and\nthe item the pass works on (the For Each item or the For loop's number). A provenance capture hook\ncan use it to record which pass of a loop saved a file.\n[#6581](https://github.com/griptape-ai/griptape-nodes-engine/issues/6581)",
+              "breaking": false
+            },
+            {
+              "text": "Libraries registered by path now load from read-only folders. The new\n`library.environments_directory` setting names a folder for their Python environments. Without\nit, on macOS and Linux, the engine builds them in the engine data directory when the library's\nfolder is read-only. An environment built ahead of time next to a read-only library is used as\nit is when it already has every package the library needs.\n[#6621](https://github.com/griptape-ai/griptape-nodes-engine/issues/6621)",
+              "breaking": false
+            },
+            {
+              "text": "`SerializeNodeToCommandsRequest` and `SerializeFlowToCommandsRequest` take an optional\n`parameter_value_overrides`, values to save in place of a node's own under the same saving rules,\nwithout changing the node.\n[#6580](https://github.com/griptape-ai/griptape-nodes-engine/issues/6580)",
+              "breaking": false
+            },
+            {
+              "text": "The agent and the MCP server can now point you at a part of the editor with `ShowUITargetRequest`,\nsuch as a menu item, a Settings page, or a node's parameter, and close what it opened with\n`HideUITargetRequest`. The request waits for the editor and\nreports whether it showed the part. When the editor has no such part, the failure lists the ids\nnear the one asked for. `ListUITargetsRequest` lists what the editor can show. With two editor\nwindows open, the chat agent acts only in the window you asked it from.\n[#6642](https://github.com/griptape-ai/griptape-nodes-engine/issues/6642)",
+              "breaking": false
+            },
+            {
+              "text": "The engine now checks that the server behind its image and file URLs serves its own workspace,\nand logs a warning naming both workspaces when it does not. Previously, when two engines ran at\nonce and one took the other's static server port, every image in the editor showed a broken\nglyph with nothing saying why.",
+              "breaking": false
+            },
+            {
+              "text": "Image, video and audio files saved by nodes running in a library worker, including a worker on\nanother computer, now get provenance records in your workspace, holding the settings the node\nran with.\n[#6580](https://github.com/griptape-ai/griptape-nodes-engine/issues/6580)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** `add_parameter` and `add_node_element` on a node now raise `ValueError` when the new\nparameter or group, or anything inside a new group, has the name of another parameter or group on\nthe node. Before, only two parameters with one name raised. A library node that declares a\nparameter and a group with the same name stops building until one of them is renamed. Saved\nworkflows that already hold such a pair still open.\n[#6651](https://github.com/griptape-ai/griptape-nodes-engine/issues/6651)",
+              "breaking": true
+            },
+            {
+              "text": "Deprecated nodes are no longer reported as library problems, so a library whose only issue is\ndeprecated nodes loads as healthy instead of with problems.\n`LoadLibraryMetadataFromFileResultSuccess` and the startup library status list them in a new\n`deprecated_nodes` field instead, covering nodes deprecated through `metadata.deprecation` and\nthrough their own `lifecycle_stage`.\n[#6477](https://github.com/griptape-ai/griptape-nodes-engine/issues/6477)",
+              "breaking": false
+            },
+            {
+              "text": "MCP tool calls, including the chat agent's, can no longer close a workflow that has unsaved\nchanges.\n[#6653](https://github.com/griptape-ai/griptape-nodes-engine/issues/6653)",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "`MoveElementToPositionRequest` now refuses a move when a name in it belongs to more than one\nparameter or group on the node, hidden ones included, instead of moving whichever came first.\n`AddParameterToNodeRequest` and `AddParameterGroupToNodeRequest` now refuse a\n`parent_element_name` that isn't a group or is shared, instead of adding at the top level.\n`AddParameterToNodeRequest` now refuses a `parameter_name` that a group already has, and\n`RenameParameterRequest` refuses a name a group already has, so the editor can no longer create\na name it cannot aim a later request at.",
+              "breaking": false
+            },
+            {
+              "text": "The chat sidebar's image tool works out of the box again. It offered and defaulted to\n`gpt-image-1.5` and `gpt-image-1-mini`, which OpenAI shut down on 2026-12-01; it now offers\n`gpt-image-2` (the default) and the GPT Image 2.5 and 2.6 Sunburst and Flare models. Saved\nselections of `gpt-image-1.5`, `gpt-image-1-mini`, `gpt-image-1`, and `dall-e-3` load as\n`gpt-image-2`. [#6181](https://github.com/griptape-ai/griptape-nodes-engine/issues/6181)",
+              "breaking": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "engine@0.120.0",
       "component": "Engine",
       "version": "0.120.0",

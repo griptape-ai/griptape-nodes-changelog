@@ -79,6 +79,87 @@
   selections of `gpt-image-1.5`, `gpt-image-1-mini`, `gpt-image-1`, and `dall-e-3` load as
   `gpt-image-2`. [#6181](https://github.com/griptape-ai/griptape-nodes-engine/issues/6181)
 
+### App 0.111.0
+
+#### Added
+
+- Files that a library worker on another computer saves outside every project directory now get
+  provenance records in the `other-machines` folder of the workspace's `griptape-nodes-provenance`
+  folder. The record's `artifact.machine` names that computer, and `artifact.path_at_save` is the
+  path the file was saved to there.
+- The static file server answers `GET /server-identity` with the workspace it serves, so an
+  engine handed a base URL can confirm the server there actually serves its workspace instead of
+  silently 404ing every image when two engines race for one port.
+- An engine with no engine access token now makes one at startup and saves it as the
+  `GTN_ENGINE_ACCESS_TOKEN` secret, so the editor it serves and the apps set up in Settings >
+  MCP Servers > Connect Other Apps always have one to connect with.
+- `static_server_allowed_origins` lists browser origins the static file server allows beyond the
+  Griptape Nodes editors. The server asks for no credential, so an origin listed there can read
+  and write the workspace and read any file the server reaches.
+
+#### Changed
+
+- **Breaking:** `websocket_direct` and `http_direct` now refuse any connection that presents no
+  credential, closing the hole where any web page open on the engine's computer could connect and
+  send it requests. Send the engine access token from Settings > MCP Servers > Connect Other Apps;
+  see the frame protocol in the
+  [engine docs](https://github.com/griptape-ai/griptape-nodes-engine/blob/main/docs/guides/transports.md#credentials).
+  `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false` admits a connection with no credential that reaches the
+  engine through loopback, including through a local proxy or tunnel.
+  Regenerating or deleting the token closes `websocket_direct` connections that used the old one,
+  with close code `1013`; reconnect with the current token. The connection that saved the new
+  token stays open.
+- **Breaking:** `transports.http_direct.allowed_origins` is now the top-level
+  `transport_allowed_origins`, and `websocket_direct` now checks it too, refusing a browser page
+  from any origin that isn't a Griptape Nodes editor or listed there. Move your entries to the
+  new key; the old one is ignored.
+- **Breaking:** The editor's dev servers (`http://localhost:5173` and `:5174`) are no longer
+  trusted origins for `websocket_direct`, `http_direct`, or the static file server, so a page a
+  Vite project serves on those ports can't reach the engine or its workspace files. To run the
+  editor from source against a local engine, add both origins to `transport_allowed_origins` and
+  to `static_server_allowed_origins`.
+- The editor server's `/local-config.json` now includes `engineAccessToken`, the token the editor
+  connects to the engine with, when the editor server is bound to loopback. Bound to any other
+  address it is reachable from other computers, so `engineAccessToken` is `null` there.
+- **Breaking:** The engine's MCP server (`http://localhost:8125/mcp/`) is now served by the app
+  and admits requests the way `websocket_direct` and `http_direct` do: it needs the engine access
+  token or a connect grant, refuses browser pages other than the Griptape Nodes editors and the
+  origins in `transport_allowed_origins`,
+  and honors `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false` for a request whose `Host` names this
+  computer. It no longer moves to a free port when
+  `GTN_MCP_SERVER_PORT` is taken, so give each engine on one computer its own port.
+- Griptape Nodes Engine is pinned to 0.121.0. See the release notes for
+  [0.120.0](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.120.0) and
+  [0.121.0](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.121.0).
+- The editor installed with the `editor` extra is pinned to 0.136.0.
+
+#### Fixed
+
+- Images and file previews no longer break in the editor when the static server's port is taken by
+  another running engine or app while `static_server_base_url` is set. The server now advertises
+  the port it actually bound and logs a warning, instead of advertising the configured URL, which
+  reaches whichever program took the configured port first.
+  If you open the editor from another computer through a tunnel, proxy or network address and run
+  two engines on one machine, give each engine its own `STATIC_SERVER_PORT` and
+  `static_server_base_url`. A second engine that finds its port taken now serves files on a
+  `localhost` address, which other computers can't open.
+- Provenance records saved from this version on rebuild their `serialized_node` with
+  `DeserializeSelectedNodesFromCommandsRequest` into the node as it started: unresolved, with the
+  values it ran with. Records saved earlier fail with a `KeyError`.
+
+#### Security
+
+- The editor server, when bound to loopback, now answers only requests addressed to `localhost`,
+  `127.0.0.1` or `[::1]`, with `421` otherwise, so a page that points its own DNS name at
+  `127.0.0.1` can't read the engine access token from it.
+- The static file server, when bound to loopback, does the same, also answering requests addressed
+  to the host of `static_server_base_url`, so such a page can't read files through `/external`.
+- **Breaking:** A license's allow-lists now hold when no project is loaded. Before, the engine
+  allowed every library, node, model, video codec and MCP tool a Production policy didn't list
+  until a project was opened. A Project-scoped grant applies only in its project; to allow something
+  with no project loaded, grant it in a Studio-scoped policy. This includes `LicensedWorkflowExecutor`
+  runs given no `project_file_path` and no workspace project.
+
 ### Editor 136
 
 #### Added

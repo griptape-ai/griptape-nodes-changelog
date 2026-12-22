@@ -86,6 +86,101 @@
       ]
     },
     {
+      "id": "app@0.111.0",
+      "component": "App",
+      "version": "0.111.0",
+      "date": "2026-12-22",
+      "yanked": false,
+      "url": null,
+      "summary": null,
+      "changes": [
+        {
+          "type": "Added",
+          "entries": [
+            {
+              "text": "Files that a library worker on another computer saves outside every project directory now get\nprovenance records in the `other-machines` folder of the workspace's `griptape-nodes-provenance`\nfolder. The record's `artifact.machine` names that computer, and `artifact.path_at_save` is the\npath the file was saved to there.",
+              "breaking": false
+            },
+            {
+              "text": "The static file server answers `GET /server-identity` with the workspace it serves, so an\nengine handed a base URL can confirm the server there actually serves its workspace instead of\nsilently 404ing every image when two engines race for one port.",
+              "breaking": false
+            },
+            {
+              "text": "An engine with no engine access token now makes one at startup and saves it as the\n`GTN_ENGINE_ACCESS_TOKEN` secret, so the editor it serves and the apps set up in Settings >\nMCP Servers > Connect Other Apps always have one to connect with.",
+              "breaking": false
+            },
+            {
+              "text": "`static_server_allowed_origins` lists browser origins the static file server allows beyond the\nGriptape Nodes editors. The server asks for no credential, so an origin listed there can read\nand write the workspace and read any file the server reaches.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Changed",
+          "entries": [
+            {
+              "text": "**Breaking:** `websocket_direct` and `http_direct` now refuse any connection that presents no\ncredential, closing the hole where any web page open on the engine's computer could connect and\nsend it requests. Send the engine access token from Settings > MCP Servers > Connect Other Apps;\nsee the frame protocol in the\n[engine docs](https://github.com/griptape-ai/griptape-nodes-engine/blob/main/docs/guides/transports.md#credentials).\n`GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false` admits a connection with no credential that reaches the\nengine through loopback, including through a local proxy or tunnel.\nRegenerating or deleting the token closes `websocket_direct` connections that used the old one,\nwith close code `1013`; reconnect with the current token. The connection that saved the new\ntoken stays open.",
+              "breaking": true
+            },
+            {
+              "text": "**Breaking:** `transports.http_direct.allowed_origins` is now the top-level\n`transport_allowed_origins`, and `websocket_direct` now checks it too, refusing a browser page\nfrom any origin that isn't a Griptape Nodes editor or listed there. Move your entries to the\nnew key; the old one is ignored.",
+              "breaking": true
+            },
+            {
+              "text": "**Breaking:** The editor's dev servers (`http://localhost:5173` and `:5174`) are no longer\ntrusted origins for `websocket_direct`, `http_direct`, or the static file server, so a page a\nVite project serves on those ports can't reach the engine or its workspace files. To run the\neditor from source against a local engine, add both origins to `transport_allowed_origins` and\nto `static_server_allowed_origins`.",
+              "breaking": true
+            },
+            {
+              "text": "The editor server's `/local-config.json` now includes `engineAccessToken`, the token the editor\nconnects to the engine with, when the editor server is bound to loopback. Bound to any other\naddress it is reachable from other computers, so `engineAccessToken` is `null` there.",
+              "breaking": false
+            },
+            {
+              "text": "**Breaking:** The engine's MCP server (`http://localhost:8125/mcp/`) is now served by the app\nand admits requests the way `websocket_direct` and `http_direct` do: it needs the engine access\ntoken or a connect grant, refuses browser pages other than the Griptape Nodes editors and the\norigins in `transport_allowed_origins`,\nand honors `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false` for a request whose `Host` names this\ncomputer. It no longer moves to a free port when\n`GTN_MCP_SERVER_PORT` is taken, so give each engine on one computer its own port.",
+              "breaking": true
+            },
+            {
+              "text": "Griptape Nodes Engine is pinned to 0.121.0. See the release notes for\n[0.120.0](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.120.0) and\n[0.121.0](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/v0.121.0).",
+              "breaking": false
+            },
+            {
+              "text": "The editor installed with the `editor` extra is pinned to 0.136.0.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Fixed",
+          "entries": [
+            {
+              "text": "Images and file previews no longer break in the editor when the static server's port is taken by\nanother running engine or app while `static_server_base_url` is set. The server now advertises\nthe port it actually bound and logs a warning, instead of advertising the configured URL, which\nreaches whichever program took the configured port first.\nIf you open the editor from another computer through a tunnel, proxy or network address and run\ntwo engines on one machine, give each engine its own `STATIC_SERVER_PORT` and\n`static_server_base_url`. A second engine that finds its port taken now serves files on a\n`localhost` address, which other computers can't open.",
+              "breaking": false
+            },
+            {
+              "text": "Provenance records saved from this version on rebuild their `serialized_node` with\n`DeserializeSelectedNodesFromCommandsRequest` into the node as it started: unresolved, with the\nvalues it ran with. Records saved earlier fail with a `KeyError`.",
+              "breaking": false
+            }
+          ]
+        },
+        {
+          "type": "Security",
+          "entries": [
+            {
+              "text": "The editor server, when bound to loopback, now answers only requests addressed to `localhost`,\n`127.0.0.1` or `[::1]`, with `421` otherwise, so a page that points its own DNS name at\n`127.0.0.1` can't read the engine access token from it.",
+              "breaking": false
+            },
+            {
+              "text": "The static file server, when bound to loopback, does the same, also answering requests addressed\nto the host of `static_server_base_url`, so such a page can't read files through `/external`.",
+              "breaking": false
+            },
+            {
+              "text": "**Breaking:** A license's allow-lists now hold when no project is loaded. Before, the engine\nallowed every library, node, model, video codec and MCP tool a Production policy didn't list\nuntil a project was opened. A Project-scoped grant applies only in its project; to allow something\nwith no project loaded, grant it in a Studio-scoped policy. This includes `LicensedWorkflowExecutor`\nruns given no `project_file_path` and no workspace project.",
+              "breaking": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "editor@136",
       "component": "Editor",
       "version": "136",
